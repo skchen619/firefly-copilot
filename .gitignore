@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.cov/
+data/
+tests/_tmp/
+.env
+*.log
+
+# 开发流程留档：只公开代码审查与安全复查报告，PRD/计划/状态是本地产物
+.devflow/*
+!.devflow/reviews/
+!.devflow/reviews/**
