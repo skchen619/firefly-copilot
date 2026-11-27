@@ -1,5 +1,8 @@
 # firefly-copilot
 
+![check](https://github.com/skchen619/firefly-copilot/actions/workflows/check.yml/badge.svg)
+![MIT](https://img.shields.io/badge/license-MIT-blue)
+
 给开源记账系统 [Firefly III](https://github.com/firefly-iii/firefly-iii)（25.3k★, AGPL-3.0）做的**规则合著**工具：
 从历史流水里学出可复用的分类规则，先在账本上试运行给出「新增命中 / 抢占旧规则 / 误伤」三个数，
 人审核后写入实例，并且可以一键撤销。**不改上游一行代码**，只走 `/api/v1`。
