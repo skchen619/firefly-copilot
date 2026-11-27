@@ -1,0 +1,32 @@
+name: check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  check:
+    # 用 windows 是为了跑仓库里真正的入口 check.ps1 / check.cmd，
+    # 而不是另写一份"只在 CI 里跑得通"的命令
+    runs-on: windows-latest
+    timeout-minutes: 15
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies
+        run: python -m pip install --upgrade pip -r requirements.txt
+
+      - name: 单元测试 + 覆盖率（真机冒烟在 CI 里跳过）
+        # 用 Windows PowerShell 5.1 跑仓库真正的入口脚本；-File 需要 BOM 才能正确读中文注释，
+        # check.ps1 已带 BOM
+        shell: powershell
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File ./check.ps1 -SkipSmoke
