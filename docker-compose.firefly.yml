@@ -1,0 +1,58 @@
+# Firefly III 本地实例（仅用于 T14 真机冒烟）
+#
+# 安全约束（见 .devflow/reviews/2026-11-27-security.md）：
+# 1. 只绑定 127.0.0.1，不暴露到局域网；确需跨机访问请自己加 TLS 反代并限源 IP。
+# 2. APP_KEY / DB 口令从 .env 读，不写在版本化文件里。
+# 3. 不设 TRUSTED_PROXIES：没有反代时信任所有来源会让登录限流的来源 IP 可被伪造。
+#
+# 用法：
+#   docker compose -f docker-compose.firefly.yml up -d
+#   浏览器打开 http://localhost:8080 建第一个账号
+#   右上角人形图标 -> 远程访问与令牌 -> 建 Personal Access Token
+#   把 base_url 和 token 填进 .env 的 FIREFLY_BASE_URL / FIREFLY_TOKEN
+
+services:
+  firefly:
+    # 用 latest：`:version` 和 `:6.7.12` 在镜像加速器/registry 上返回 denied，
+    # `:latest` 能正常拉取（2026-11-27 实测）
+    image: fireflyiii/core:latest
+    container_name: firefly-copilot-core
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8080:8080"
+    environment:
+      APP_KEY: "${FIREFLY_APP_KEY:?在 .env 里设置 FIREFLY_APP_KEY}"
+      APP_URL: "http://localhost:8080"
+      APP_ENV: "local"
+      APP_DEBUG: "false"
+      TZ: "Asia/Shanghai"
+      DEFAULT_LANGUAGE: "zh_CN"
+      DB_CONNECTION: "mysql"
+      DB_HOST: "db"
+      DB_PORT: "3306"
+      DB_DATABASE: "firefly"
+      DB_USERNAME: "firefly"
+      DB_PASSWORD: "${FIREFLY_DB_PASSWORD:?在 .env 里设置 FIREFLY_DB_PASSWORD}"
+      ENABLE_EXTERNAL_RATE: "false"
+      ENABLE_EXCHANGE_RATES: "false"
+    volumes:
+      - firefly_upload:/var/www/html/storage/upload
+    depends_on:
+      - db
+
+  db:
+    image: mariadb:11
+    container_name: firefly-copilot-db
+    restart: unless-stopped
+    environment:
+      MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+      MYSQL_USER: "firefly"
+      MYSQL_PASSWORD: "${FIREFLY_DB_PASSWORD:?在 .env 里设置 FIREFLY_DB_PASSWORD}"
+      MYSQL_DATABASE: "firefly"
+      TZ: "Asia/Shanghai"
+    volumes:
+      - firefly_db:/var/lib/mysql
+
+volumes:
+  firefly_db:
+  firefly_upload:
